@@ -3,23 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CONTROL DE VENTAS INNOVATEC MARINO | Cierre 15 Días</title>
+    <title>CONTROL DE VENTAS INNOVATEC MARINO</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- html2pdf.js para generación directa de reportes PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     colors: {
                         brand: {
@@ -30,142 +22,94 @@
                             700: '#1d4ed8',
                             800: '#1e40af',
                             900: '#1e3a8a',
-                        },
-                        emerald: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
                         }
                     }
                 }
             }
         }
     </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- html2pdf.js para descarga directa de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Firebase SDK (compat) para sincronización en la nube con Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        /* Animaciones suaves para transiciones y modales */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        /* Estilo personalizado para scrollbars en tablas */
-        ::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Estilos de impresión limpios para imprimir solo el reporte */
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        /* Estilos de impresión limpia para el reporte */
         @media print {
-            body * {
-                visibility: hidden;
-            }
-            #pdf-modal,
-            #pdf-report-content,
-            #pdf-report-content * {
-                visibility: visible;
-            }
-            #pdf-modal {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
-                height: auto !important;
-                background: #ffffff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                display: block !important;
-            }
-            #pdf-modal-toolbar,
-            #pdf-modal-backdrop {
-                display: none !important;
-            }
-            #pdf-modal-dialog {
-                box-shadow: none !important;
-                border: none !important;
-                max-width: 100% !important;
-                width: 100% !important;
-                margin: 0 !important;
-                border-radius: 0 !important;
-                max-height: none !important;
-                overflow: visible !important;
-            }
+            body * { visibility: hidden; }
+            #pdf-report-content, #pdf-report-content * { visibility: visible; }
             #pdf-report-content {
-                padding: 12px !important;
-                border: none !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
                 box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
             }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Contenedor de Notificaciones (Toast) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
-
-    <!-- Barra de Navegación Superior -->
+    <!-- Encabezado Principal -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap items-center justify-between h-auto py-3 gap-3">
-                <!-- Logo y Título -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-emerald-600 flex items-center justify-center text-white shadow-md">
-                        <i class="fa-solid fa-cash-register text-lg"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">CONTROL DE VENTAS INNOVATEC MARINO</h1>
-                        <p class="text-xs text-slate-500 font-medium">Ciclo de 15 días • Cálculo del 40%</p>
-                    </div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <!-- Logo y Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-teal-600 text-white flex items-center justify-center shadow-md shrink-0">
+                    <i class="fa-solid fa-cash-register text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">CONTROL DE VENTAS INNOVATEC MARINO</h1>
+                    <p id="header-subtitle" class="text-xs text-slate-500 font-medium">Registro 1 (40%) • Ciclo de 15 días</p>
+                    <p id="cloud-status" class="text-[11px] font-semibold text-slate-400 mt-0.5 flex items-center gap-1.5">
+                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                        <span id="cloud-status-text">Conectando a la nube...</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles Superiores: Moneda, Respaldo, CSV, PDF -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Selector de Moneda -->
+                <div class="relative flex items-center bg-slate-100 rounded-xl px-3 py-1.5 border border-slate-200">
+                    <i class="fa-solid fa-coins text-slate-500 text-xs mr-2"></i>
+                    <select id="currency-select" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1">
+                        <option value="Q">Q (Quetzal)</option>
+                        <option value="$">$ (Dólar)</option>
+                        <option value="L">L (Lempira)</option>
+                        <option value="C$">C$ (Córdoba)</option>
+                        <option value="₡">₡ (Colón)</option>
+                        <option value="€">€ (Euro)</option>
+                    </select>
                 </div>
 
-                <!-- Selector de Moneda y Acción Rápida -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                    <!-- Indicador de estado de sincronización -->
-                    <button id="btn-sync-status" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer" title="Estado de guardado en la nube">
-                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        <span id="sync-status-text" class="hidden md:inline">Guardado local</span>
-                    </button>
-                    <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-                        <i class="fa-solid fa-coins text-slate-500 text-xs mr-2"></i>
-                        <label for="currency-select" class="sr-only">Moneda</label>
-                        <select id="currency-select" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none cursor-pointer">
-                            <option value="Q">Q (Quetzal)</option>
-                            <option value="$">$ (Dólar/Peso)</option>
-                            <option value="€">€ (Euro)</option>
-                            <option value="L">L (Lempira)</option>
-                            <option value="C$">C$ (Córdoba)</option>
-                            <option value="₡">₡ (Colón)</option>
-                        </select>
-                    </div>
-                    <button id="btn-open-backup" type="button" class="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-95 transition shadow-sm" title="Copia de seguridad y sincronización en la nube">
-                        <i class="fa-solid fa-cloud-arrow-up text-brand-600"></i>
-                        <span class="hidden sm:inline">Respaldo</span>
-                    </button>
-                    <button id="btn-export-csv" class="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-95 transition shadow-sm" title="Exportar ciclo actual a CSV">
-                        <i class="fa-solid fa-file-csv text-emerald-600"></i>
-                        <span class="hidden sm:inline">Exportar CSV</span>
-                    </button>
-                    <button id="btn-preview-pdf" class="inline-flex items-center gap-2 px-3 py-2 text-xs sm:text-sm font-semibold text-white bg-brand-600 border border-brand-600 rounded-xl hover:bg-brand-700 active:scale-95 transition shadow-sm" title="Vista previa y descarga en PDF">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span class="hidden sm:inline">Vista Previa / PDF</span>
-                    </button>
-                </div>
+                <!-- Botón Respaldo JSON -->
+                <button id="btn-open-backup" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-brand-700 transition shadow-sm" title="Respaldo / Importar JSON">
+                    <i class="fa-solid fa-cloud-arrow-up text-brand-600"></i>
+                    <span class="hidden sm:inline">Respaldo</span>
+                </button>
+
+                <!-- Botón Exportar CSV -->
+                <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-emerald-700 hover:bg-emerald-50 transition shadow-sm" title="Exportar a CSV (Excel)">
+                    <i class="fa-solid fa-file-csv text-emerald-600 text-sm"></i>
+                    <span class="hidden sm:inline">CSV</span>
+                </button>
+
+                <!-- Botón Reporte PDF -->
+                <button id="btn-open-pdf" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700 transition shadow-sm" title="Vista previa y descargar PDF">
+                    <i class="fa-solid fa-file-pdf text-sm"></i>
+                    <span class="hidden sm:inline">PDF</span>
+                </button>
             </div>
         </div>
     </header>
@@ -173,38 +117,50 @@
     <!-- Contenido Principal -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-        <!-- Aviso Visual de Ciclo Completado (Oculto por defecto hasta llegar a 15 días) -->
-        <div id="cycle-complete-banner" class="hidden animate-fade-in bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-emerald-500/30">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-circle-check text-xl"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold">¡Has completado los 15 días del ciclo!</h2>
-                        <p class="text-emerald-50 text-xs sm:text-sm mt-0.5">Ya puedes cerrar esta quincena para guardar el resumen en el historial e iniciar un nuevo ciclo en cero.</p>
-                    </div>
+        <!-- Selector de Registro Independiente (40% vs 50%) -->
+        <section class="bg-white rounded-2xl p-2 border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2">
+            <button id="btn-mode-40" type="button" class="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition bg-brand-600 text-white shadow-sm">
+                <i class="fa-solid fa-percent"></i>
+                <span>Registro 1 — Cálculo 40%</span>
+                <span id="badge-mode-40" class="bg-white/20 text-white text-xs px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button id="btn-mode-50" type="button" class="flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition text-slate-600 hover:bg-slate-100">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>Registro 2 — Cálculo 50%</span>
+                <span id="badge-mode-50" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full">0</span>
+            </button>
+        </section>
+
+        <!-- Aviso Visual de Ciclo Completado (15 días) -->
+        <div id="banner-complete" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-flag-checkered text-lg"></i>
                 </div>
-                <button id="btn-banner-close-cycle" class="w-full sm:w-auto px-5 py-2.5 bg-white text-emerald-700 font-bold text-sm rounded-xl hover:bg-emerald-50 active:scale-95 transition shadow-md whitespace-nowrap">
-                    <i class="fa-solid fa-lock mr-1.5"></i> Cerrar Quincena / Nuevo Ciclo
-                </button>
+                <div>
+                    <h3 class="text-sm font-bold text-amber-900">¡Ciclo de 15 días completado!</h3>
+                    <p class="text-xs text-amber-700">Ya puedes cerrar esta quincena para archivarlo en el historial e iniciar un nuevo ciclo en cero.</p>
+                </div>
             </div>
+            <button id="btn-banner-close-cycle" type="button" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition shadow-sm whitespace-nowrap">
+                Cerrar quincena ahora
+            </button>
         </div>
 
-        <!-- Panel de Resumen (Tarjetas de Métricas Clave) -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-            <!-- Tarjeta 1: Progreso del Ciclo (15 Días) -->
+        <!-- Tarjetas de Métricas -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Tarjeta 1: Progreso del Ciclo -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Progreso del Ciclo</p>
-                        <div class="mt-2 flex items-baseline gap-2">
+                        <div class="mt-2 flex items-baseline gap-1.5">
                             <span id="metric-days" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                            <span class="text-sm font-semibold text-slate-400">/ 15 días</span>
+                            <span class="text-sm font-medium text-slate-500">/ 15 días</span>
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                        <i class="fa-solid fa-calendar-check text-lg"></i>
+                        <i class="fa-regular fa-calendar-check text-lg"></i>
                     </div>
                 </div>
                 <div class="mt-4">
@@ -212,8 +168,8 @@
                         <span id="metric-progress-label">0% completado</span>
                         <span id="metric-records-count">0 registros</span>
                     </div>
-                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                        <div id="metric-progress-bar" class="bg-brand-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="metric-progress-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
@@ -225,24 +181,24 @@
                         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Acumulado (100%)</p>
                         <p id="metric-total-100" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Q0.00</p>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
                         <i class="fa-solid fa-sack-dollar text-lg"></i>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                    <span>Suma de ventas del ciclo</span>
-                    <button id="btn-manual-close-cycle" class="text-brand-600 hover:text-brand-800 font-semibold transition">
-                        Cerrar ciclo ahora &rarr;
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Suma de ventas del ciclo</span>
+                    <button id="btn-close-cycle" type="button" class="font-semibold text-brand-600 hover:text-brand-800 transition">
+                        Cerrar ciclo ahora →
                     </button>
                 </div>
             </div>
 
-            <!-- Tarjeta 3: Total 40% (Destacada) -->
+            <!-- Tarjeta 3: Cálculo del Porcentaje (40% o 50%) -->
             <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md border border-emerald-500 flex flex-col justify-between">
                 <div class="flex items-start justify-between">
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Cálculo del 40%</p>
+                            <p id="metric-rate-title" class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Cálculo del 40%</p>
                             <span class="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">META</span>
                         </div>
                         <p id="metric-total-40" class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">Q0.00</p>
@@ -252,117 +208,112 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-emerald-50">
-                    <span>Equivale a: Total × 0.40</span>
-                    <span class="font-semibold">Restante (60%): <span id="metric-total-60">Q0.00</span></span>
+                    <span id="metric-rate-formula">Equivale a: Total × 0.40</span>
+                    <span class="font-semibold"><span id="metric-remaining-label">Restante (60%):</span> <span id="metric-total-60">Q0.00</span></span>
                 </div>
             </div>
         </section>
 
-        <!-- Navegación por Pestañas -->
-        <div class="border-b border-slate-200 flex gap-6">
-            <button id="tab-btn-current" class="pb-3 text-sm font-bold border-b-2 border-brand-600 text-brand-600 transition flex items-center gap-2">
+        <!-- Pestañas: Ciclo Actual vs Historial -->
+        <div class="border-b border-slate-200 flex items-center gap-4 sm:gap-6">
+            <button id="tab-current" type="button" class="pb-3 px-1 text-sm font-bold border-b-2 border-brand-600 text-brand-600 flex items-center gap-2 transition">
                 <i class="fa-solid fa-list-check"></i>
                 <span>Ciclo Actual</span>
-                <span id="badge-current-count" class="bg-brand-100 text-brand-700 text-xs px-2 py-0.5 rounded-full">0</span>
+                <span id="badge-current-count" class="bg-brand-100 text-brand-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </button>
-            <button id="tab-btn-history" class="pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2">
+            <button id="tab-history" type="button" class="pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition">
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span>Cierres Anteriores (Quincenas)</span>
-                <span id="badge-history-count" class="bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full">0</span>
+                <span id="badge-history-count" class="bg-slate-200 text-slate-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
             </button>
         </div>
 
-        <!-- VISTA 1: Ciclo Actual (Formulario + Tabla) -->
-        <div id="view-current" class="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
-            
-            <!-- Columna Izquierda: Formulario de Registro -->
-            <div class="lg:col-span-4">
-                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm sticky top-24">
-                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
-                        <i class="fa-solid fa-plus-circle text-brand-600"></i>
-                        Registrar Venta Diaria
-                    </h2>
-                    <form id="sales-form" class="space-y-4">
-                        <div>
-                            <label for="sale-date" class="block text-xs font-semibold text-slate-700 mb-1.5">Fecha de la venta *</label>
-                            <input type="date" id="sale-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
+        <!-- Panel: Ciclo Actual -->
+        <section id="panel-current" class="space-y-6">
+            <!-- Formulario de Registro Diario -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                <h2 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-brand-600"></i>
+                    Registrar Venta Diaria
+                </h2>
+                <form id="sales-form" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+                    <div class="sm:col-span-3">
+                        <label for="input-date" class="block text-xs font-semibold text-slate-600 mb-1.5">Fecha</label>
+                        <input type="date" id="input-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm font-medium transition">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="input-amount" class="block text-xs font-semibold text-slate-600 mb-1.5">Monto Vendido (<span id="form-currency-label">Q</span>)</label>
+                        <div class="relative">
+                            <span id="form-currency-symbol" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">Q</span>
+                            <input type="number" id="input-amount" step="0.01" min="0.01" placeholder="0.00" required class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm font-bold transition">
                         </div>
-                        <div>
-                            <label for="sale-amount" class="block text-xs font-semibold text-slate-700 mb-1.5">Monto vendido (<span id="form-currency-label">Q</span>) *</label>
-                            <div class="relative">
-                                <span id="form-currency-symbol" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">Q</span>
-                                <input type="number" id="sale-amount" step="0.01" min="0.01" placeholder="0.00" required class="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
-                            </div>
-                        </div>
-                        <div>
-                            <label for="sale-note" class="block text-xs font-semibold text-slate-700 mb-1.5">Concepto / Notas del día <span class="text-slate-400 font-normal">(Opcional)</span></label>
-                            <input type="text" id="sale-note" placeholder="Ej. Ventas mostrador, pedidos..." maxlength="100" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition">
-                        </div>
-                        <button type="submit" class="w-full py-3 px-4 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-bold text-sm rounded-xl shadow-md shadow-brand-600/20 transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-floppy-disk"></i>
-                            Registrar Venta
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-            <!-- Columna Derecha: Tabla de Historial del Ciclo Actual -->
-            <div class="lg:col-span-8">
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-900">Historial del Ciclo Actual</h2>
-                            <p class="text-xs text-slate-500">Ordenado de la fecha más reciente a la más antigua</p>
-                        </div>
-                        <button id="btn-clear-current" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">
-                            <i class="fa-regular fa-trash-can mr-1"></i> Vaciar ciclo
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label for="input-note" class="block text-xs font-semibold text-slate-600 mb-1.5">Concepto / Notas (Opcional)</label>
+                        <input type="text" id="input-note" placeholder="Ej. Ventas del día, cierre de caja..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none text-sm transition">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Agregar</span>
                         </button>
                     </div>
-                    
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
-                                    <th class="py-3 px-4 sm:px-5 font-semibold">Fecha</th>
-                                    <th class="py-3 px-4 font-semibold">Concepto / Notas</th>
-                                    <th class="py-3 px-4 font-semibold text-right">Monto (100%)</th>
-                                    <th class="py-3 px-4 font-semibold text-right text-emerald-700">40% Diario</th>
-                                    <th class="py-3 px-4 sm:px-5 font-semibold text-center w-20">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="current-sales-tbody" class="divide-y divide-slate-100 text-sm">
-                                <!-- Se llena dinámicamente con JavaScript -->
-                            </tbody>
-                            <tfoot id="current-sales-tfoot" class="hidden bg-slate-50 border-t-2 border-slate-200 text-sm font-bold">
-                                <tr>
-                                    <td colspan="2" class="py-3.5 px-4 sm:px-5 text-slate-700 text-right uppercase text-xs tracking-wider">Totales del Ciclo:</td>
-                                    <td id="tfoot-total-100" class="py-3.5 px-4 text-right whitespace-nowrap text-slate-900">Q0.00</td>
-                                    <td id="tfoot-total-40" class="py-3.5 px-4 text-right whitespace-nowrap text-emerald-700">Q0.00</td>
-                                    <td class="py-3.5 px-4 sm:px-5"></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-
-                    <!-- Estado vacío -->
-                    <div id="current-empty-state" class="py-12 px-4 text-center">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                            <i class="fa-solid fa-receipt text-2xl"></i>
-                        </div>
-                        <h3 class="text-sm font-bold text-slate-700">Aún no hay ventas registradas</h3>
-                        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Usa el formulario para anotar tu primera venta del día. Los cálculos se actualizarán automáticamente.</p>
-                    </div>
-                </div>
+                </form>
             </div>
-        </div>
 
-        <!-- VISTA 2: Cierres Anteriores (Quincenas) -->
-        <div id="view-history" class="hidden animate-fade-in">
+            <!-- Tabla de Ventas del Ciclo Actual -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Detalle de Ventas Registradas</h2>
+                        <p class="text-xs text-slate-500">Cada registro calcula automáticamente su porcentaje diario</p>
+                    </div>
+                    <button id="btn-clear-current" type="button" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">
+                        <i class="fa-regular fa-trash-can mr-1"></i> Vaciar ciclo
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 sm:px-5 font-semibold">Fecha</th>
+                                <th class="py-3 px-4 font-semibold">Concepto / Notas</th>
+                                <th class="py-3 px-4 font-semibold text-right">Monto (100%)</th>
+                                <th id="th-rate-col" class="py-3 px-4 font-semibold text-right text-emerald-700">40% Diario</th>
+                                <th class="py-3 px-4 sm:px-5 font-semibold text-center w-20">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="current-sales-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot id="current-sales-tfoot" class="hidden bg-slate-50 border-t-2 border-slate-200 font-bold text-sm">
+                            <tr>
+                                <td colspan="2" class="py-3.5 px-4 sm:px-5 text-slate-700">TOTAL ACUMULADO DEL CICLO</td>
+                                <td id="tfoot-total-100" class="py-3.5 px-4 text-right text-slate-900">Q0.00</td>
+                                <td id="tfoot-total-40" class="py-3.5 px-4 text-right text-emerald-700">Q0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Estado Vacío -->
+                <div id="current-empty-state" class="py-12 px-4 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-receipt text-2xl"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-700">Aún no hay ventas registradas</h3>
+                    <p class="text-xs text-slate-500 mt-1">Usa el formulario de arriba para agregar tu primera venta del día.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel: Historial de Quincenas Cerradas -->
+        <section id="panel-history" class="hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Historial de Quincenas Cerradas</h2>
-                        <p class="text-xs text-slate-500">Resumen de ciclos anteriores con su respectivo cálculo del 40%</p>
+                        <p id="history-subtitle" class="text-xs text-slate-500">Resumen de ciclos anteriores con su respectivo cálculo del 40%</p>
                     </div>
                 </div>
 
@@ -373,270 +324,211 @@
                                 <th class="py-3 px-4 sm:px-5 font-semibold">Fecha de Cierre</th>
                                 <th class="py-3 px-4 font-semibold text-center">Días / Registros</th>
                                 <th class="py-3 px-4 font-semibold text-right">Total (100%)</th>
-                                <th class="py-3 px-4 font-semibold text-right text-emerald-700">Total 40%</th>
+                                <th id="th-history-rate-col" class="py-3 px-4 font-semibold text-right text-emerald-700">Total 40%</th>
                                 <th class="py-3 px-4 sm:px-5 font-semibold text-center w-24">Acción</th>
                             </tr>
                         </thead>
-                        <tbody id="history-cycles-tbody" class="divide-y divide-slate-100 text-sm">
-                            <!-- Se llena dinámicamente con JavaScript -->
-                        </tbody>
+                        <tbody id="history-cycles-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
                 </div>
 
-                <!-- Estado vacío del historial -->
                 <div id="history-empty-state" class="py-12 px-4 text-center">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                        <i class="fa-solid fa-folder-open text-2xl"></i>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-box-archive text-2xl"></i>
                     </div>
-                    <h3 class="text-sm font-bold text-slate-700">No hay quincenas cerradas todavía</h3>
-                    <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Cuando cierres tu ciclo de 15 días, aquí quedará guardado el resumen histórico de tus totales.</p>
+                    <h3 class="text-sm font-bold text-slate-700">Sin quincenas cerradas todavía</h3>
+                    <p class="text-xs text-slate-500 mt-1">Cuando cierres un ciclo de 15 días aparecerá guardado aquí.</p>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
-    <!-- Pie de Página -->
-    <footer class="bg-white border-t border-slate-200 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p><i class="fa-solid fa-database text-emerald-600 mr-1.5"></i> Tus datos se guardan automáticamente en este navegador y en la nube cuando esté disponible.</p>
-            <p>CONTROL DE VENTAS INNOVATEC MARINO • Cierre 15 Días</p>
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span class="font-semibold text-slate-700">CONTROL DE VENTAS INNOVATEC MARINO</span>
+            <span>Sincronización automática en la nube (Firebase) + respaldo local</span>
         </div>
     </footer>
 
-    <!-- Modal de Copia de Seguridad y Guardado en la Nube -->
-    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-            <div class="flex items-center justify-between px-5 py-4 bg-slate-50 border-b border-slate-200">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center">
-                        <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Nube y Copia de Seguridad</h3>
-                        <p class="text-[11px] text-slate-500">Sincroniza tus datos o guarda un archivo .json</p>
-                    </div>
-                </div>
-                <button id="btn-close-backup-modal" type="button" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg transition">
+    <!-- Modal: Confirmación Genérica -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <h3 id="confirm-modal-title" class="text-base font-bold text-slate-900">Confirmar acción</h3>
+            <p id="confirm-modal-message" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button id="confirm-modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+                <button id="confirm-modal-ok" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition shadow-sm">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Respaldo / Importar JSON -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-database text-brand-600"></i>
+                    Respaldo de Datos (.json)
+                </h3>
+                <button id="btn-close-backup" type="button" class="text-slate-400 hover:text-slate-700 p-1">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-5">
-                <!-- Sección Guardado en la Nube -->
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-cloud text-brand-600"></i>
-                                Guardado en la Nube
-                            </h4>
-                            <p id="cloud-status-detail" class="text-xs text-slate-600 mt-1">Verificando conexión...</p>
-                        </div>
-                        <button id="btn-manual-sync" type="button" class="px-3 py-1.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 active:scale-95 rounded-lg transition shadow-sm shrink-0">
-                            <i class="fa-solid fa-rotate mr-1"></i> Sincronizar
-                        </button>
-                    </div>
-                    <div id="cloud-user-info" class="hidden text-[11px] text-slate-500 pt-2 border-t border-slate-200 break-all">
-                        ID de sesión: <span id="cloud-user-id" class="font-mono text-slate-700"></span>
-                    </div>
-                </div>
-
-                <!-- Sección Exportar / Importar JSON -->
-                <div class="space-y-3">
-                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-file-shield text-emerald-600"></i>
-                        Copia de Seguridad (.json)
-                    </h4>
-                    <p class="text-xs text-slate-500">Descarga un archivo con todas tus ventas actuales y quincenas cerradas, o restaura un respaldo previo.</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <button id="btn-export-json" type="button" class="flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl transition shadow-sm">
-                            <i class="fa-solid fa-download"></i>
-                            <span>Exportar Respaldo (.json)</span>
-                        </button>
-                        <button id="btn-trigger-import-json" type="button" class="flex items-center justify-center gap-2 px-4 py-3 text-sm font-bold text-slate-700 bg-white border-2 border-slate-300 hover:border-brand-500 hover:text-brand-700 active:scale-95 rounded-xl transition">
-                            <i class="fa-solid fa-upload"></i>
-                            <span>Importar Respaldo (.json)</span>
-                        </button>
-                        <input type="file" id="input-import-json" accept=".json,application/json" class="hidden">
-                    </div>
-                </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-5">
+                El respaldo guarda <strong>ambos registros juntos (40% y 50%)</strong> con todos sus cierres de quincena. Úsalo para llevar tus datos entre la PC y el teléfono.
+            </p>
+            <div class="space-y-3">
+                <button id="btn-export-json" type="button" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="fa-solid fa-download"></i>
+                    Exportar Respaldo (.json)
+                </button>
+                <label class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer border border-slate-200">
+                    <i class="fa-solid fa-upload"></i>
+                    Importar Respaldo (.json)
+                    <input type="file" id="input-import-json" accept=".json,application/json" class="hidden">
+                </label>
             </div>
         </div>
     </div>
 
-    <!-- Modal de Confirmación Personalizado (Sin alert/confirm nativos) -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl animate-fade-in">
-            <div class="flex items-start gap-4">
-                <div id="modal-icon-container" class="w-11 h-11 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0">
-                    <i id="modal-icon" class="fa-solid fa-circle-question text-xl"></i>
+    <!-- Modal: Vista Previa / Descarga PDF -->
+    <div id="pdf-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Barra superior del modal -->
+            <div class="no-print px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-rose-400"></i>
+                    <span class="text-sm font-bold">Vista Previa del Reporte</span>
                 </div>
-                <div class="flex-1">
-                    <h3 id="modal-title" class="text-lg font-bold text-slate-900">¿Estás seguro?</h3>
-                    <p id="modal-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
-                </div>
-            </div>
-            <div class="mt-6 flex items-center justify-end gap-3">
-                <button id="modal-btn-cancel" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancelar</button>
-                <button id="modal-btn-confirm" class="px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm">Confirmar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Vista Previa y Descarga de Reporte en PDF -->
-    <div id="pdf-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-6 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
-        <div id="pdf-modal-backdrop" class="fixed inset-0"></div>
-        <div id="pdf-modal-dialog" class="relative bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[92vh] overflow-hidden animate-fade-in">
-            <!-- Barra de herramientas del modal (no se imprime ni se incluye en el PDF) -->
-            <div id="pdf-modal-toolbar" class="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">
-                        <i class="fa-solid fa-file-pdf"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900">Vista Previa del Reporte</h3>
-                        <p class="text-[11px] text-slate-500">Formato tamaño carta listo para imprimir o descargar</p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="btn-download-pdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 rounded-xl transition shadow-sm">
-                        <i class="fa-solid fa-download"></i>
-                        <span>Descargar PDF</span>
+                <div class="flex items-center gap-2">
+                    <button id="btn-print-report" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
+                        <i class="fa-solid fa-print mr-1"></i> Imprimir
                     </button>
-                    <button id="btn-print-pdf" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 active:scale-95 rounded-xl transition shadow-sm">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Imprimir</span>
+                    <button id="btn-download-pdf" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-bold transition">
+                        <i class="fa-solid fa-download mr-1"></i> Descargar PDF
                     </button>
-                    <button id="btn-close-pdf-modal" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 active:scale-95 rounded-xl transition">
-                        <i class="fa-solid fa-xmark"></i>
-                        <span>Cerrar</span>
+                    <button id="btn-close-pdf" type="button" class="p-1.5 text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-xmark text-lg"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- Contenido imprimible / exportable a PDF -->
-            <div class="overflow-y-auto p-4 sm:p-8 bg-slate-200/60 flex-1">
-                <div id="pdf-report-content" class="bg-white mx-auto max-w-[816px] p-6 sm:p-10 rounded-xl shadow-sm border border-slate-200 text-slate-800">
-                    <!-- Encabezado del documento -->
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-slate-800 pb-5 mb-6">
+            <!-- Contenido imprimible / exportable -->
+            <div class="overflow-y-auto p-6 bg-slate-100 flex-grow">
+                <div id="pdf-report-content" class="bg-white rounded-xl p-6 sm:p-8 shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 pb-5 mb-6">
                         <div>
-                            <p class="text-[11px] font-bold uppercase tracking-widest text-brand-600 mb-1">CONTROL DE VENTAS INNOVATEC MARINO</p>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">Reporte de Control de Ventas - Quincena</h2>
-                            <p id="pdf-period-range" class="text-xs sm:text-sm text-slate-600 mt-1 font-medium">Periodo: -</p>
+                            <h2 class="text-lg font-extrabold text-slate-900">CONTROL DE VENTAS INNOVATEC MARINO</h2>
+                            <p id="pdf-period-range" class="text-xs text-slate-500 mt-1">Periodo: -</p>
                         </div>
-                        <div class="text-left sm:text-right text-xs text-slate-500 space-y-1">
-                            <p><span class="font-semibold text-slate-700">Fecha de emisión:</span> <span id="pdf-generated-date">-</span></p>
-                            <p><span class="font-semibold text-slate-700">Moneda:</span> <span id="pdf-currency-info">Q (Quetzal)</span></p>
-                            <p><span class="font-semibold text-slate-700">Estado:</span> <span id="pdf-cycle-status" class="font-semibold text-brand-600">Ciclo Actual</span></p>
+                        <div class="text-left sm:text-right text-xs text-slate-600 space-y-0.5">
+                            <p><strong>Generado:</strong> <span id="pdf-generated-date">-</span></p>
+                            <p><strong>Moneda:</strong> <span id="pdf-currency-info">Q</span></p>
+                            <p><strong>Estado:</strong> <span id="pdf-cycle-status" class="font-semibold text-brand-700">-</span></p>
                         </div>
                     </div>
 
-                    <!-- Tarjetas resumen -->
+                    <!-- Resumen -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
                         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Días Registrados</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Duración</p>
                             <p id="pdf-summary-days" class="text-lg font-extrabold text-slate-900 mt-0.5">0 días</p>
                             <p id="pdf-summary-records" class="text-[11px] text-slate-500">0 registros</p>
                         </div>
                         <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Vendido (100%)</p>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total (100%)</p>
                             <p id="pdf-summary-total100" class="text-lg font-extrabold text-slate-900 mt-0.5">Q0.00</p>
-                            <p class="text-[11px] text-slate-500">Suma bruta del periodo</p>
+                            <p class="text-[11px] text-slate-500">Ventas acumuladas</p>
                         </div>
                         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total 40%</p>
+                            <p id="pdf-summary-rate-title" class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Total 40%</p>
                             <p id="pdf-summary-total40" class="text-lg font-extrabold text-emerald-700 mt-0.5">Q0.00</p>
                             <p id="pdf-summary-total60" class="text-[11px] text-emerald-800/80">Restante 60%: Q0.00</p>
                         </div>
                     </div>
 
                     <!-- Tabla detallada -->
-                    <div class="overflow-x-auto mb-8">
+                    <div class="overflow-x-auto mb-6">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm border border-slate-200">
                             <thead>
                                 <tr class="bg-slate-800 text-white uppercase text-[11px] tracking-wider">
                                     <th class="py-2.5 px-3 font-semibold border-r border-slate-700 w-28">Fecha</th>
                                     <th class="py-2.5 px-3 font-semibold border-r border-slate-700">Concepto / Notas</th>
                                     <th class="py-2.5 px-3 font-semibold text-right border-r border-slate-700 w-32">Monto (100%)</th>
-                                    <th class="py-2.5 px-3 font-semibold text-right w-32">40% Diario</th>
+                                    <th id="pdf-th-rate-col" class="py-2.5 px-3 font-semibold text-right w-32">40% Diario</th>
                                 </tr>
                             </thead>
-                            <tbody id="pdf-table-tbody" class="divide-y divide-slate-200">
-                                <!-- Se llena dinámicamente -->
-                            </tbody>
-                            <tfoot>
-                                <tr class="bg-slate-100 border-t-2 border-slate-800 font-bold text-slate-900">
-                                    <td colspan="2" class="py-2.5 px-3 text-right uppercase text-xs tracking-wider border-r border-slate-200">Totales / Subtotales:</td>
-                                    <td id="pdf-tfoot-total100" class="py-2.5 px-3 text-right border-r border-slate-200">Q0.00</td>
+                            <tbody id="pdf-table-tbody" class="divide-y divide-slate-200"></tbody>
+                            <tfoot class="bg-slate-100 font-bold border-t-2 border-slate-300">
+                                <tr>
+                                    <td colspan="2" class="py-2.5 px-3 text-slate-800">TOTALES</td>
+                                    <td id="pdf-tfoot-total100" class="py-2.5 px-3 text-right text-slate-900">Q0.00</td>
                                     <td id="pdf-tfoot-total40" class="py-2.5 px-3 text-right text-emerald-700">Q0.00</td>
                                 </tr>
                             </tfoot>
                         </table>
-                    </div>
-
-                    <!-- Espacios de firma -->
-                    <div class="grid grid-cols-2 gap-8 pt-10 mt-6 border-t border-slate-200 text-center text-xs text-slate-600">
-                        <div>
-                            <div class="border-b border-slate-400 h-10 mb-2 mx-4"></div>
-                            <p class="font-semibold text-slate-800">Firma de Revisado</p>
-                            <p class="text-[11px] text-slate-400">Nombre / Fecha</p>
-                        </div>
-                        <div>
-                            <div class="border-b border-slate-400 h-10 mb-2 mx-4"></div>
-                            <p class="font-semibold text-slate-800">Firma de Recibido</p>
-                            <p class="text-[11px] text-slate-400">Nombre / Fecha</p>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Lógica de la Aplicación -->
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
     <script>
         // Claves de almacenamiento en localStorage
         const STORAGE_KEYS = {
             CURRENT_SALES: 'ventasApp_currentSales_v1',
             CLOSED_CYCLES: 'ventasApp_closedCycles_v1',
+            CURRENT_SALES_50: 'ventasApp_currentSales_50_v1',
+            CLOSED_CYCLES_50: 'ventasApp_closedCycles_50_v1',
             CURRENCY: 'ventasApp_currency_v1'
         };
 
+        // Configuración de Firebase (Cloud Firestore)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIo2Fi8bgiJ7Id3X22oD2f0VQg77olsgA",
+            authDomain: "ventas-innovatec-marino.firebaseapp.com",
+            projectId: "ventas-innovatec-marino",
+            storageBucket: "ventas-innovatec-marino.firebasestorage.app",
+            messagingSenderId: "743582181995",
+            appId: "1:743582181995:web:53b99966932d7b8b761f2e"
+        };
+
+        let cloudDb = null;
+        let cloudDocRef = null;
+        let isApplyingRemoteUpdate = false;
+
         // Estado global de la aplicación
         let state = {
+            activeRegister: '40', // '40' (Registro 1) o '50' (Registro 2)
             currentSales: [],
             closedCycles: [],
+            currentSales50: [],
+            closedCycles50: [],
             currency: 'Q'
         };
 
-        // Variable para callback del modal de confirmación
-        let pendingConfirmAction = null;
-        // Variable para almacenar el nombre de archivo sugerido del PDF abierto
         let currentPdfFilename = 'reporte_ventas_innovatec_marino.pdf';
+        let modalConfirmCallback = null;
 
         // Referencias al DOM
         const dom = {
+            headerSubtitle: document.getElementById('header-subtitle'),
+            cloudStatusDot: document.getElementById('cloud-status-dot'),
+            cloudStatusText: document.getElementById('cloud-status-text'),
+            btnMode40: document.getElementById('btn-mode-40'),
+            btnMode50: document.getElementById('btn-mode-50'),
+            badgeMode40: document.getElementById('badge-mode-40'),
+            badgeMode50: document.getElementById('badge-mode-50'),
             currencySelect: document.getElementById('currency-select'),
-            formCurrencyLabel: document.getElementById('form-currency-label'),
-            formCurrencySymbol: document.getElementById('form-currency-symbol'),
-            btnSyncStatus: document.getElementById('btn-sync-status'),
-            syncStatusDot: document.getElementById('sync-status-dot'),
-            syncStatusText: document.getElementById('sync-status-text'),
             btnOpenBackup: document.getElementById('btn-open-backup'),
             btnExportCsv: document.getElementById('btn-export-csv'),
-            btnPreviewPdf: document.getElementById('btn-preview-pdf'),
-            backupModal: document.getElementById('backup-modal'),
-            btnCloseBackupModal: document.getElementById('btn-close-backup-modal'),
-            cloudStatusDetail: document.getElementById('cloud-status-detail'),
-            cloudUserInfo: document.getElementById('cloud-user-info'),
-            cloudUserId: document.getElementById('cloud-user-id'),
-            btnManualSync: document.getElementById('btn-manual-sync'),
-            btnExportJson: document.getElementById('btn-export-json'),
-            btnTriggerImportJson: document.getElementById('btn-trigger-import-json'),
-            inputImportJson: document.getElementById('input-import-json'),
-            
-            bannerComplete: document.getElementById('cycle-complete-banner'),
+            btnOpenPdf: document.getElementById('btn-open-pdf'),
+            bannerComplete: document.getElementById('banner-complete'),
             btnBannerCloseCycle: document.getElementById('btn-banner-close-cycle'),
-            btnManualCloseCycle: document.getElementById('btn-manual-close-cycle'),
-
             metricDays: document.getElementById('metric-days'),
             metricProgressLabel: document.getElementById('metric-progress-label'),
             metricRecordsCount: document.getElementById('metric-records-count'),
@@ -644,34 +536,46 @@
             metricTotal100: document.getElementById('metric-total-100'),
             metricTotal40: document.getElementById('metric-total-40'),
             metricTotal60: document.getElementById('metric-total-60'),
-
-            tabBtnCurrent: document.getElementById('tab-btn-current'),
-            tabBtnHistory: document.getElementById('tab-btn-history'),
+            metricRateTitle: document.getElementById('metric-rate-title'),
+            metricRateFormula: document.getElementById('metric-rate-formula'),
+            metricRemainingLabel: document.getElementById('metric-remaining-label'),
+            btnCloseCycle: document.getElementById('btn-close-cycle'),
+            tabCurrent: document.getElementById('tab-current'),
+            tabHistory: document.getElementById('tab-history'),
             badgeCurrentCount: document.getElementById('badge-current-count'),
             badgeHistoryCount: document.getElementById('badge-history-count'),
-            viewCurrent: document.getElementById('view-current'),
-            viewHistory: document.getElementById('view-history'),
-
+            panelCurrent: document.getElementById('panel-current'),
+            panelHistory: document.getElementById('panel-history'),
             salesForm: document.getElementById('sales-form'),
-            inputDate: document.getElementById('sale-date'),
-            inputAmount: document.getElementById('sale-amount'),
-            inputNote: document.getElementById('sale-note'),
-
+            inputDate: document.getElementById('input-date'),
+            inputAmount: document.getElementById('input-amount'),
+            inputNote: document.getElementById('input-note'),
+            formCurrencyLabel: document.getElementById('form-currency-label'),
+            formCurrencySymbol: document.getElementById('form-currency-symbol'),
+            thRateCol: document.getElementById('th-rate-col'),
             currentSalesTbody: document.getElementById('current-sales-tbody'),
             currentSalesTfoot: document.getElementById('current-sales-tfoot'),
             tfootTotal100: document.getElementById('tfoot-total-100'),
             tfootTotal40: document.getElementById('tfoot-total-40'),
             currentEmptyState: document.getElementById('current-empty-state'),
             btnClearCurrent: document.getElementById('btn-clear-current'),
-
+            historySubtitle: document.getElementById('history-subtitle'),
+            thHistoryRateCol: document.getElementById('th-history-rate-col'),
             historyCyclesTbody: document.getElementById('history-cycles-tbody'),
             historyEmptyState: document.getElementById('history-empty-state'),
-
+            confirmModal: document.getElementById('confirm-modal'),
+            confirmModalTitle: document.getElementById('confirm-modal-title'),
+            confirmModalMessage: document.getElementById('confirm-modal-message'),
+            confirmModalCancel: document.getElementById('confirm-modal-cancel'),
+            confirmModalOk: document.getElementById('confirm-modal-ok'),
+            backupModal: document.getElementById('backup-modal'),
+            btnCloseBackup: document.getElementById('btn-close-backup'),
+            btnExportJson: document.getElementById('btn-export-json'),
+            inputImportJson: document.getElementById('input-import-json'),
             pdfModal: document.getElementById('pdf-modal'),
-            pdfModalBackdrop: document.getElementById('pdf-modal-backdrop'),
-            btnClosePdfModal: document.getElementById('btn-close-pdf-modal'),
+            btnClosePdf: document.getElementById('btn-close-pdf'),
+            btnPrintReport: document.getElementById('btn-print-report'),
             btnDownloadPdf: document.getElementById('btn-download-pdf'),
-            btnPrintPdf: document.getElementById('btn-print-pdf'),
             pdfReportContent: document.getElementById('pdf-report-content'),
             pdfPeriodRange: document.getElementById('pdf-period-range'),
             pdfGeneratedDate: document.getElementById('pdf-generated-date'),
@@ -680,93 +584,224 @@
             pdfSummaryDays: document.getElementById('pdf-summary-days'),
             pdfSummaryRecords: document.getElementById('pdf-summary-records'),
             pdfSummaryTotal100: document.getElementById('pdf-summary-total100'),
+            pdfSummaryRateTitle: document.getElementById('pdf-summary-rate-title'),
+            pdfThRateCol: document.getElementById('pdf-th-rate-col'),
             pdfSummaryTotal40: document.getElementById('pdf-summary-total40'),
             pdfSummaryTotal60: document.getElementById('pdf-summary-total60'),
             pdfTableTbody: document.getElementById('pdf-table-tbody'),
             pdfTfootTotal100: document.getElementById('pdf-tfoot-total100'),
             pdfTfootTotal40: document.getElementById('pdf-tfoot-total40'),
-
-            modal: document.getElementById('confirm-modal'),
-            modalIconContainer: document.getElementById('modal-icon-container'),
-            modalIcon: document.getElementById('modal-icon'),
-            modalTitle: document.getElementById('modal-title'),
-            modalMessage: document.getElementById('modal-message'),
-            modalBtnCancel: document.getElementById('modal-btn-cancel'),
-            modalBtnConfirm: document.getElementById('modal-btn-confirm'),
-
             toastContainer: document.getElementById('toast-container')
         };
 
-        /**
-         * Inicializa la aplicación al cargar la página.
-         */
-        function init() {
-            loadState();
-            setDefaultDate();
-            bindEvents();
-            renderAll();
+        // Funciones auxiliares de registro activo (40% vs 50%)
+        function getActiveRate() { return state.activeRegister === '50' ? 0.50 : 0.40; }
+        function getActiveRateLabel() { return state.activeRegister === '50' ? '50%' : '40%'; }
+        function getActiveRemainingLabel() { return state.activeRegister === '50' ? '50%' : '60%'; }
+        function getActiveRegisterName() { return state.activeRegister === '50' ? 'Registro 2 (50%)' : 'Registro 1 (40%)'; }
+        function getActiveSales() { return state.activeRegister === '50' ? state.currentSales50 : state.currentSales; }
+        function setActiveSales(list) {
+            if (state.activeRegister === '50') state.currentSales50 = list;
+            else state.currentSales = list;
+        }
+        function getActiveCycles() { return state.activeRegister === '50' ? state.closedCycles50 : state.closedCycles; }
+        function setActiveCycles(list) {
+            if (state.activeRegister === '50') state.closedCycles50 = list;
+            else state.closedCycles = list;
         }
 
-        /**
-         * Establece la fecha de hoy en el campo de fecha del formulario.
-         */
+        function formatMoney(amount) {
+            return `${state.currency}${Number(amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function setDefaultDate() {
             if (!dom.inputDate) return;
-            const hoy = new Date();
-            const yyyy = hoy.getFullYear();
-            const mm = String(hoy.getMonth() + 1).padStart(2, '0');
-            const dd = String(hoy.getDate()).padStart(2, '0');
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
             dom.inputDate.value = `${yyyy}-${mm}-${dd}`;
         }
 
-        /**
-         * Formatea un valor numérico con el símbolo de moneda actual.
-         */
-        function formatMoney(value) {
-            return `${state.currency}${Number(value || 0).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            })}`;
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            dom.toastContainer.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
         }
 
-        /**
-         * Escapa caracteres HTML para evitar inyección en tablas y notificaciones.
-         */
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text == null ? '' : String(text);
-            return div.innerHTML;
+        function openModal({ title, message, confirmText = 'Confirmar', type = 'primary', onConfirm }) {
+            dom.confirmModalTitle.textContent = title;
+            dom.confirmModalMessage.textContent = message;
+            dom.confirmModalOk.textContent = confirmText;
+            dom.confirmModalOk.className = type === 'danger'
+                ? 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition shadow-sm'
+                : 'px-4 py-2 rounded-xl text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 transition shadow-sm';
+            modalConfirmCallback = onConfirm;
+            dom.confirmModal.classList.remove('hidden');
+            dom.confirmModal.classList.add('flex');
         }
 
-        /**
-         * Carga el estado guardado desde localStorage al iniciar la app.
-         */
+        function closeConfirmModal() {
+            dom.confirmModal.classList.add('hidden');
+            dom.confirmModal.classList.remove('flex');
+            modalConfirmCallback = null;
+        }
+
         function loadState() {
             try {
                 const savedSales = localStorage.getItem(STORAGE_KEYS.CURRENT_SALES);
                 const savedCycles = localStorage.getItem(STORAGE_KEYS.CLOSED_CYCLES);
+                const savedSales50 = localStorage.getItem(STORAGE_KEYS.CURRENT_SALES_50);
+                const savedCycles50 = localStorage.getItem(STORAGE_KEYS.CLOSED_CYCLES_50);
                 const savedCurrency = localStorage.getItem(STORAGE_KEYS.CURRENCY);
 
                 state.currentSales = savedSales ? JSON.parse(savedSales) : [];
                 state.closedCycles = savedCycles ? JSON.parse(savedCycles) : [];
-                if (savedCurrency) {
-                    state.currency = savedCurrency;
-                }
+                state.currentSales50 = savedSales50 ? JSON.parse(savedSales50) : [];
+                state.closedCycles50 = savedCycles50 ? JSON.parse(savedCycles50) : [];
+                if (savedCurrency) state.currency = savedCurrency;
+
                 if (!Array.isArray(state.currentSales)) state.currentSales = [];
                 if (!Array.isArray(state.closedCycles)) state.closedCycles = [];
-                if (dom.currencySelect) {
-                    dom.currencySelect.value = state.currency;
-                }
+                if (!Array.isArray(state.currentSales50)) state.currentSales50 = [];
+                if (!Array.isArray(state.closedCycles50)) state.closedCycles50 = [];
+                if (dom.currencySelect) dom.currencySelect.value = state.currency;
             } catch (error) {
                 console.error('Error al cargar desde localStorage:', error);
                 state.currentSales = [];
                 state.closedCycles = [];
+                state.currentSales50 = [];
+                state.closedCycles50 = [];
             }
         }
 
-        /**
-         * Maneja el envío del formulario para agregar una nueva venta diaria.
-         */
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CURRENT_SALES, JSON.stringify(state.currentSales));
+                localStorage.setItem(STORAGE_KEYS.CLOSED_CYCLES, JSON.stringify(state.closedCycles));
+                localStorage.setItem(STORAGE_KEYS.CURRENT_SALES_50, JSON.stringify(state.currentSales50));
+                localStorage.setItem(STORAGE_KEYS.CLOSED_CYCLES_50, JSON.stringify(state.closedCycles50));
+                localStorage.setItem(STORAGE_KEYS.CURRENCY, state.currency);
+                if (!isApplyingRemoteUpdate) {
+                    pushStateToCloud();
+                }
+            } catch (error) {
+                console.error('Error al guardar en localStorage:', error);
+                showToast('Error al guardar los datos en el navegador.', 'error');
+            }
+        }
+
+        function setCloudStatus(mode, text) {
+            if (!dom.cloudStatusDot || !dom.cloudStatusText) return;
+            const dotColors = {
+                online: 'bg-emerald-500',
+                syncing: 'bg-amber-400',
+                offline: 'bg-rose-500'
+            };
+            dom.cloudStatusDot.className = `w-2 h-2 rounded-full inline-block ${dotColors[mode] || 'bg-slate-400'}`;
+            dom.cloudStatusText.textContent = text;
+        }
+
+        function pushStateToCloud() {
+            if (!cloudDocRef) return;
+            setCloudStatus('syncing', 'Guardando en la nube...');
+            cloudDocRef.set({
+                currentSales: state.currentSales,
+                closedCycles: state.closedCycles,
+                currentSales50: state.currentSales50,
+                closedCycles50: state.closedCycles50,
+                currency: state.currency,
+                updatedAt: new Date().toISOString()
+            }).then(() => {
+                setCloudStatus('online', 'Sincronizado en la nube');
+            }).catch((error) => {
+                console.error('Error al sincronizar con Firebase:', error);
+                setCloudStatus('offline', 'Sin conexión a la nube (guardado local)');
+            });
+        }
+
+        function initFirebaseSync() {
+            try {
+                if (typeof firebase === 'undefined') {
+                    setCloudStatus('offline', 'Firebase no disponible (modo local)');
+                    return;
+                }
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                cloudDb = firebase.firestore();
+                cloudDocRef = cloudDb.collection('innovatec_marino').doc('estado_principal');
+
+                // Escucha cambios en tiempo real desde otros dispositivos (PC / Teléfono)
+                cloudDocRef.onSnapshot((doc) => {
+                    if (!doc.exists) {
+                        // Primera vez: si hay datos locales, los sube a la nube
+                        pushStateToCloud();
+                        return;
+                    }
+                    const data = doc.data() || {};
+                    isApplyingRemoteUpdate = true;
+                    state.currentSales = Array.isArray(data.currentSales) ? data.currentSales : [];
+                    state.closedCycles = Array.isArray(data.closedCycles) ? data.closedCycles : [];
+                    state.currentSales50 = Array.isArray(data.currentSales50) ? data.currentSales50 : [];
+                    state.closedCycles50 = Array.isArray(data.closedCycles50) ? data.closedCycles50 : [];
+                    if (data.currency) {
+                        state.currency = data.currency;
+                        if (dom.currencySelect) dom.currencySelect.value = state.currency;
+                    }
+                    saveState();
+                    renderAll();
+                    isApplyingRemoteUpdate = false;
+                    setCloudStatus('online', 'Sincronizado en la nube');
+                }, (error) => {
+                    console.error('Error en escucha de Firestore:', error);
+                    setCloudStatus('offline', 'Sin conexión a la nube (guardado local)');
+                });
+            } catch (error) {
+                console.error('Error al inicializar Firebase:', error);
+                setCloudStatus('offline', 'Modo local activo');
+            }
+        }
+
+        function switchRegister(mode) {
+            state.activeRegister = mode === '50' ? '50' : '40';
+            renderAll();
+            showToast(`Cambiado a ${getActiveRegisterName()}.`, 'info');
+        }
+
+        function switchTab(tab) {
+            if (tab === 'history') {
+                dom.panelCurrent.classList.add('hidden');
+                dom.panelHistory.classList.remove('hidden');
+                dom.tabHistory.className = 'pb-3 px-1 text-sm font-bold border-b-2 border-brand-600 text-brand-600 flex items-center gap-2 transition';
+                dom.tabCurrent.className = 'pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+            } else {
+                dom.panelHistory.classList.add('hidden');
+                dom.panelCurrent.classList.remove('hidden');
+                dom.tabCurrent.className = 'pb-3 px-1 text-sm font-bold border-b-2 border-brand-600 text-brand-600 flex items-center gap-2 transition';
+                dom.tabHistory.className = 'pb-3 px-1 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition';
+            }
+        }
+
         function handleAddSale(e) {
             e.preventDefault();
             const date = dom.inputDate.value;
@@ -778,7 +813,7 @@
                 return;
             }
 
-            state.currentSales.push({
+            getActiveSales().push({
                 id: `sale_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
                 date,
                 amount,
@@ -790,40 +825,48 @@
             dom.inputAmount.value = '';
             dom.inputNote.value = '';
             dom.inputAmount.focus();
-            showToast('Venta diaria registrada correctamente.', 'success');
+            showToast(`Venta registrada en ${getActiveRegisterName()}.`, 'success');
         }
 
-        /**
-         * Cambia entre la pestaña de Ciclo Actual y Cierres Anteriores.
-         */
-        function switchTab(tab) {
-            if (tab === 'history') {
-                dom.viewCurrent.classList.add('hidden');
-                dom.viewHistory.classList.remove('hidden');
-                dom.tabBtnCurrent.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2';
-                dom.tabBtnHistory.className = 'pb-3 text-sm font-bold border-b-2 border-brand-600 text-brand-600 transition flex items-center gap-2';
-            } else {
-                dom.viewHistory.classList.add('hidden');
-                dom.viewCurrent.classList.remove('hidden');
-                dom.tabBtnHistory.className = 'pb-3 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition flex items-center gap-2';
-                dom.tabBtnCurrent.className = 'pb-3 text-sm font-bold border-b-2 border-brand-600 text-brand-600 transition flex items-center gap-2';
-            }
-        }
-
-        /**
-         * Renderiza todas las métricas, tablas y etiquetas de moneda.
-         */
         function renderAll() {
-            // Actualizar símbolos de moneda en el formulario
-            if (dom.formCurrencyLabel) dom.formCurrencyLabel.textContent = state.currency;
-            if (dom.formCurrencySymbol) dom.formCurrencySymbol.textContent = state.currency;
+            const rate = getActiveRate();
+            const rateLabel = getActiveRateLabel();
+            const remainingLabel = getActiveRemainingLabel();
+            const activeSales = getActiveSales();
+            const activeCycles = getActiveCycles();
 
-            // Calcular métricas del ciclo actual
-            const uniqueDays = new Set(state.currentSales.map(s => s.date)).size;
-            const recordsCount = state.currentSales.length;
-            const total100 = state.currentSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-            const total40 = total100 * 0.40;
-            const total60 = total100 - total40;
+            // Selector de registro
+            dom.badgeMode40.textContent = state.currentSales.length;
+            dom.badgeMode50.textContent = state.currentSales50.length;
+            if (state.activeRegister === '50') {
+                dom.btnMode50.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition bg-emerald-600 text-white shadow-sm';
+                dom.badgeMode50.className = 'bg-white/20 text-white text-xs px-2 py-0.5 rounded-full';
+                dom.btnMode40.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition text-slate-600 hover:bg-slate-100';
+                dom.badgeMode40.className = 'bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full';
+            } else {
+                dom.btnMode40.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition bg-brand-600 text-white shadow-sm';
+                dom.badgeMode40.className = 'bg-white/20 text-white text-xs px-2 py-0.5 rounded-full';
+                dom.btnMode50.className = 'flex-1 flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl font-bold text-sm transition text-slate-600 hover:bg-slate-100';
+                dom.badgeMode50.className = 'bg-slate-200 text-slate-700 text-xs px-2 py-0.5 rounded-full';
+            }
+
+            // Textos dinámicos
+            dom.headerSubtitle.textContent = `${getActiveRegisterName()} • Ciclo de 15 días`;
+            dom.metricRateTitle.textContent = `Cálculo del ${rateLabel}`;
+            dom.metricRateFormula.textContent = `Equivale a: Total × ${rate.toFixed(2)}`;
+            dom.metricRemainingLabel.textContent = `Restante (${remainingLabel}):`;
+            dom.thRateCol.textContent = `${rateLabel} Diario`;
+            dom.historySubtitle.textContent = `Resumen de ciclos anteriores con su respectivo cálculo del ${rateLabel}`;
+            dom.thHistoryRateCol.textContent = `Total ${rateLabel}`;
+            dom.formCurrencyLabel.textContent = state.currency;
+            dom.formCurrencySymbol.textContent = state.currency;
+
+            // Métricas
+            const uniqueDays = new Set(activeSales.map(s => s.date)).size;
+            const recordsCount = activeSales.length;
+            const total100 = activeSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+            const totalPct = total100 * rate;
+            const totalRem = total100 - totalPct;
             const progressPct = Math.min(100, Math.round((uniqueDays / 15) * 100));
 
             dom.metricDays.textContent = uniqueDays;
@@ -831,21 +874,17 @@
             dom.metricRecordsCount.textContent = `${recordsCount} ${recordsCount === 1 ? 'registro' : 'registros'}`;
             dom.metricProgressBar.style.width = `${progressPct}%`;
             dom.metricTotal100.textContent = formatMoney(total100);
-            dom.metricTotal40.textContent = formatMoney(total40);
-            dom.metricTotal60.textContent = formatMoney(total60);
-
+            dom.metricTotal40.textContent = formatMoney(totalPct);
+            dom.metricTotal60.textContent = formatMoney(totalRem);
             dom.badgeCurrentCount.textContent = recordsCount;
-            dom.badgeHistoryCount.textContent = state.closedCycles.length;
+            dom.badgeHistoryCount.textContent = activeCycles.length;
 
-            if (uniqueDays >= 15) {
-                dom.bannerComplete.classList.remove('hidden');
-            } else {
-                dom.bannerComplete.classList.add('hidden');
-            }
+            if (uniqueDays >= 15) dom.bannerComplete.classList.remove('hidden');
+            else dom.bannerComplete.classList.add('hidden');
 
-            // Renderizar tabla del ciclo actual
+            // Tabla de ventas actuales
             dom.currentSalesTbody.innerHTML = '';
-            if (state.currentSales.length === 0) {
+            if (activeSales.length === 0) {
                 dom.currentEmptyState.classList.remove('hidden');
                 dom.currentSalesTfoot.classList.add('hidden');
                 dom.btnClearCurrent.classList.add('hidden');
@@ -854,17 +893,17 @@
                 dom.currentSalesTfoot.classList.remove('hidden');
                 dom.btnClearCurrent.classList.remove('hidden');
 
-                const sortedSales = [...state.currentSales].sort((a, b) => b.date.localeCompare(a.date));
+                const sortedSales = [...activeSales].sort((a, b) => b.date.localeCompare(a.date));
                 sortedSales.forEach(sale => {
                     const amount = Number(sale.amount || 0);
-                    const daily40 = amount * 0.40;
+                    const dailyPct = amount * rate;
                     const tr = document.createElement('tr');
                     tr.className = 'hover:bg-slate-50 transition';
                     tr.innerHTML = `
                         <td class="py-3 px-4 sm:px-5 whitespace-nowrap font-medium text-slate-900">${escapeHtml(sale.date)}</td>
                         <td class="py-3 px-4 text-slate-600">${escapeHtml(sale.note || 'Venta del día')}</td>
                         <td class="py-3 px-4 text-right whitespace-nowrap font-semibold text-slate-900">${formatMoney(amount)}</td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-emerald-700">${formatMoney(daily40)}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap font-bold text-emerald-700">${formatMoney(dailyPct)}</td>
                         <td class="py-3 px-4 sm:px-5 text-center">
                             <button type="button" data-delete-sale="${escapeHtml(sale.id)}" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Eliminar registro">
                                 <i class="fa-regular fa-trash-can"></i>
@@ -874,11 +913,11 @@
                     tr.querySelector('[data-delete-sale]').addEventListener('click', () => {
                         openModal({
                             title: 'Eliminar venta',
-                            message: `¿Deseas eliminar el registro del ${sale.date} por ${formatMoney(amount)}?`,
+                            message: `¿Deseas eliminar el registro del ${sale.date} por ${formatMoney(amount)} en ${getActiveRegisterName()}?`,
                             confirmText: 'Sí, eliminar',
                             type: 'danger',
                             onConfirm: () => {
-                                state.currentSales = state.currentSales.filter(s => s.id !== sale.id);
+                                setActiveSales(getActiveSales().filter(s => s.id !== sale.id));
                                 saveState();
                                 renderAll();
                                 showToast('Registro eliminado.', 'info');
@@ -889,16 +928,16 @@
                 });
 
                 dom.tfootTotal100.textContent = formatMoney(total100);
-                dom.tfootTotal40.textContent = formatMoney(total40);
+                dom.tfootTotal40.textContent = formatMoney(totalPct);
             }
 
-            // Renderizar historial de quincenas cerradas
+            // Tabla de historial
             dom.historyCyclesTbody.innerHTML = '';
-            if (state.closedCycles.length === 0) {
+            if (activeCycles.length === 0) {
                 dom.historyEmptyState.classList.remove('hidden');
             } else {
                 dom.historyEmptyState.classList.add('hidden');
-                const sortedCycles = [...state.closedCycles].sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || ''));
+                const sortedCycles = [...activeCycles].sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || ''));
                 sortedCycles.forEach(cycle => {
                     const cur = cycle.currency || state.currency;
                     const fmt = (val) => `${cur}${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -924,11 +963,11 @@
                     tr.querySelector('[data-delete-cycle]').addEventListener('click', () => {
                         openModal({
                             title: 'Eliminar quincena cerrada',
-                            message: `¿Deseas eliminar el cierre guardado del ${cycle.closedDate || ''}? Esta acción no se puede deshacer.`,
+                            message: `¿Deseas eliminar el cierre guardado del ${cycle.closedDate || ''} en ${getActiveRegisterName()}?`,
                             confirmText: 'Sí, eliminar',
                             type: 'danger',
                             onConfirm: () => {
-                                state.closedCycles = state.closedCycles.filter(c => c.id !== cycle.id);
+                                setActiveCycles(getActiveCycles().filter(c => c.id !== cycle.id));
                                 saveState();
                                 renderAll();
                                 showToast('Quincena eliminada del historial.', 'info');
@@ -940,39 +979,39 @@
             }
         }
 
-        /**
-         * Abre el modal de confirmación para cerrar la quincena actual.
-         */
         function confirmCloseCycle() {
-            if (state.currentSales.length === 0) {
+            const activeSales = getActiveSales();
+            if (activeSales.length === 0) {
                 showToast('No hay ventas registradas para cerrar el ciclo.', 'info');
                 return;
             }
-
-            const total100 = state.currentSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-            const total40 = total100 * 0.40;
-            const daysCount = new Set(state.currentSales.map(s => s.date)).size;
+            const rate = getActiveRate();
+            const rateLabel = getActiveRateLabel();
+            const total100 = activeSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+            const totalPct = total100 * rate;
+            const daysCount = new Set(activeSales.map(s => s.date)).size;
 
             openModal({
-                title: 'Cerrar Quincena / Nuevo Ciclo',
-                message: `Se archivarán ${state.currentSales.length} registros (${daysCount} días) con un total de ${formatMoney(total100)} y un 40% de ${formatMoney(total40)}. El ciclo actual quedará en cero.`,
+                title: `Cerrar Quincena - ${getActiveRegisterName()}`,
+                message: `Se archivarán ${activeSales.length} registros (${daysCount} días) con un total de ${formatMoney(total100)} y un ${rateLabel} de ${formatMoney(totalPct)}. Este registro quedará en cero.`,
                 confirmText: 'Sí, cerrar quincena',
                 type: 'primary',
                 onConfirm: () => {
                     const now = new Date();
                     const closedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-                    state.closedCycles.push({
+                    getActiveCycles().push({
                         id: `cycle_${Date.now()}`,
                         closedAt: now.toISOString(),
                         closedDate,
                         daysCount,
-                        recordsCount: state.currentSales.length,
+                        recordsCount: activeSales.length,
                         total100,
-                        total40,
+                        total40: totalPct,
+                        rate,
                         currency: state.currency,
-                        sales: [...state.currentSales]
+                        sales: [...activeSales]
                     });
-                    state.currentSales = [];
+                    setActiveSales([]);
                     saveState();
                     renderAll();
                     switchTab('history');
@@ -981,513 +1020,247 @@
             });
         }
 
-        /**
-         * Abre el modal de confirmación genérico.
-         */
-        function openModal({ title, message, confirmText = 'Confirmar', type = 'primary', onConfirm }) {
-            dom.modalTitle.textContent = title;
-            dom.modalMessage.textContent = message;
-            dom.modalBtnConfirm.textContent = confirmText;
-            pendingConfirmAction = onConfirm;
-
-            if (type === 'danger') {
-                dom.modalIconContainer.className = 'w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0';
-                dom.modalIcon.className = 'fa-solid fa-triangle-exclamation text-xl';
-                dom.modalBtnConfirm.className = 'px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition shadow-sm';
-            } else {
-                dom.modalIconContainer.className = 'w-11 h-11 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center shrink-0';
-                dom.modalIcon.className = 'fa-solid fa-circle-question text-xl';
-                dom.modalBtnConfirm.className = 'px-4 py-2 text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition shadow-sm';
-            }
-
-            dom.modal.classList.remove('hidden');
-            dom.modal.classList.add('flex');
-        }
-
-        /**
-         * Llena y abre la vista previa del reporte PDF para el ciclo actual.
-         */
-        function openCurrentPdfPreview() {
-            if (state.currentSales.length === 0) {
-                showToast('No hay ventas en el ciclo actual para generar el reporte.', 'info');
-                return;
-            }
-            const todayStr = new Date().toISOString().slice(0, 10);
-            currentPdfFilename = `reporte_ventas_innovatec_marino_${todayStr}.pdf`;
-            populatePdfModal(state.currentSales, 'Ciclo Actual', state.currency);
-            dom.pdfModal.classList.remove('hidden');
-            dom.pdfModal.classList.add('flex');
-        }
-
-        /**
-         * Llena y abre la vista previa del reporte PDF para una quincena cerrada.
-         */
-        function openCyclePdfPreview(cycle) {
-            const sales = Array.isArray(cycle.sales) ? cycle.sales : [];
-            const cur = cycle.currency || state.currency;
-            currentPdfFilename = `reporte_cierre_innovatec_marino_${cycle.closedDate || 'quincena'}.pdf`;
-            populatePdfModal(sales, `Cerrada (${cycle.closedDate || ''})`, cur);
-            dom.pdfModal.classList.remove('hidden');
-            dom.pdfModal.classList.add('flex');
-        }
-
-        /**
-         * Rellena los datos del reporte imprimible / PDF.
-         */
-        function populatePdfModal(sales, statusLabel, currencySymbol) {
+        function populatePdfModal(sales, statusLabel, currencySymbol, rate) {
+            const ratePct = Math.round(rate * 100);
+            const remPct = 100 - ratePct;
             const sortedSales = [...sales].sort((a, b) => a.date.localeCompare(b.date));
             const uniqueDays = new Set(sortedSales.map(s => s.date)).size;
             const total100 = sortedSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-            const total40 = total100 * 0.40;
-            const total60 = total100 - total40;
-
+            const totalPct = total100 * rate;
+            const totalRem = total100 - totalPct;
             const fmt = (val) => `${currencySymbol}${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-            const firstDate = sortedSales.length ? sortedSales[0].date : '-';
-            const lastDate = sortedSales.length ? sortedSales[sortedSales.length - 1].date : '-';
-
-            dom.pdfPeriodRange.textContent = `Periodo: ${firstDate} al ${lastDate}`;
+            dom.pdfPeriodRange.textContent = `Periodo: ${sortedSales.length ? sortedSales[0].date : '-'} al ${sortedSales.length ? sortedSales[sortedSales.length - 1].date : '-'}`;
             dom.pdfGeneratedDate.textContent = new Date().toLocaleDateString('es-GT');
             dom.pdfCurrencyInfo.textContent = currencySymbol;
             dom.pdfCycleStatus.textContent = statusLabel;
             dom.pdfSummaryDays.textContent = `${uniqueDays} ${uniqueDays === 1 ? 'día' : 'días'}`;
             dom.pdfSummaryRecords.textContent = `${sortedSales.length} ${sortedSales.length === 1 ? 'registro' : 'registros'}`;
             dom.pdfSummaryTotal100.textContent = fmt(total100);
-            dom.pdfSummaryTotal40.textContent = fmt(total40);
-            dom.pdfSummaryTotal60.textContent = `Restante 60%: ${fmt(total60)}`;
+            dom.pdfSummaryRateTitle.textContent = `Total ${ratePct}%`;
+            dom.pdfThRateCol.textContent = `${ratePct}% Diario`;
+            dom.pdfSummaryTotal40.textContent = fmt(totalPct);
+            dom.pdfSummaryTotal60.textContent = `Restante ${remPct}%: ${fmt(totalRem)}`;
 
             dom.pdfTableTbody.innerHTML = '';
             sortedSales.forEach(sale => {
                 const amount = Number(sale.amount || 0);
-                const daily40 = amount * 0.40;
+                const dailyPct = amount * rate;
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td class="py-2 px-3 border-r border-slate-200 whitespace-nowrap">${escapeHtml(sale.date)}</td>
                     <td class="py-2 px-3 border-r border-slate-200">${escapeHtml(sale.note || 'Venta del día')}</td>
                     <td class="py-2 px-3 text-right border-r border-slate-200 font-medium">${fmt(amount)}</td>
-                    <td class="py-2 px-3 text-right font-semibold text-emerald-700">${fmt(daily40)}</td>
+                    <td class="py-2 px-3 text-right font-semibold text-emerald-700">${fmt(dailyPct)}</td>
                 `;
                 dom.pdfTableTbody.appendChild(tr);
             });
-
             dom.pdfTfootTotal100.textContent = fmt(total100);
-            dom.pdfTfootTotal40.textContent = fmt(total40);
+            dom.pdfTfootTotal40.textContent = fmt(totalPct);
         }
 
-        /**
-         * Cierra el modal de vista previa de PDF.
-         */
-        function closePdfModal() {
-            dom.pdfModal.classList.add('hidden');
-            dom.pdfModal.classList.remove('flex');
-        }
-
-        /**
-         * Descarga el reporte actual en formato PDF usando html2pdf.js.
-         */
-        function downloadPdfReport() {
-            if (typeof html2pdf === 'undefined') {
-                showToast('La librería PDF no está disponible. Usa Imprimir.', 'error');
+        function openCurrentPdfPreview() {
+            const activeSales = getActiveSales();
+            if (activeSales.length === 0) {
+                showToast('No hay ventas en el ciclo actual para generar el reporte.', 'info');
                 return;
             }
-            const opt = {
-                margin: 0.4,
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const rateTag = state.activeRegister === '50' ? '50pct' : '40pct';
+            currentPdfFilename = `reporte_ventas_innovatec_marino_${rateTag}_${todayStr}.pdf`;
+            populatePdfModal(activeSales, `Ciclo Actual (${getActiveRegisterName()})`, state.currency, getActiveRate());
+            dom.pdfModal.classList.remove('hidden');
+            dom.pdfModal.classList.add('flex');
+        }
+
+        function openCyclePdfPreview(cycle) {
+            const sales = Array.isArray(cycle.sales) ? cycle.sales : [];
+            const cur = cycle.currency || state.currency;
+            const rate = typeof cycle.rate === 'number' ? cycle.rate : getActiveRate();
+            const rateTag = Math.round(rate * 100);
+            currentPdfFilename = `reporte_cierre_innovatec_marino_${rateTag}pct_${cycle.closedDate || 'quincena'}.pdf`;
+            populatePdfModal(sales, `Cerrada (${cycle.closedDate || ''} - ${rateTag}%)`, cur, rate);
+            dom.pdfModal.classList.remove('hidden');
+            dom.pdfModal.classList.add('flex');
+        }
+
+        function downloadPdfReport() {
+            if (typeof html2pdf === 'undefined') {
+                window.print();
+                return;
+            }
+            html2pdf().set({
+                margin: 10,
                 filename: currentPdfFilename,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-            };
-            html2pdf().set(opt).from(dom.pdfReportContent).save();
-            showToast('Generando reporte PDF...', 'success');
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' }
+            }).from(dom.pdfReportContent).save();
         }
 
-        /**
-         * Guarda el estado actual en localStorage.
-         */
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.CURRENT_SALES, JSON.stringify(state.currentSales));
-                localStorage.setItem(STORAGE_KEYS.CLOSED_CYCLES, JSON.stringify(state.closedCycles));
-                localStorage.setItem(STORAGE_KEYS.CURRENCY, state.currency);
-            } catch (error) {
-                console.error('Error al guardar en localStorage:', error);
-                showToast('Error al guardar los datos en el navegador.', 'error');
-            }
-            if (typeof window.syncToCloud === 'function') {
-                window.syncToCloud();
-            }
-        }
-
-        /**
-         * Exporta el ciclo actual a un archivo CSV compatible con Excel.
-         */
         function exportCurrentToCSV() {
-            if (state.currentSales.length === 0) {
+            const activeSales = getActiveSales();
+            if (activeSales.length === 0) {
                 showToast('No hay ventas en el ciclo actual para exportar.', 'info');
                 return;
             }
-
-            const sortedSales = [...state.currentSales].sort((a, b) => a.date.localeCompare(b.date));
+            const rate = getActiveRate();
+            const rateLabel = getActiveRateLabel();
+            const remLabel = getActiveRemainingLabel();
+            const rateTag = state.activeRegister === '50' ? '50pct' : '40pct';
+            const sortedSales = [...activeSales].sort((a, b) => a.date.localeCompare(b.date));
             const total100 = sortedSales.reduce((sum, s) => sum + Number(s.amount || 0), 0);
-            const total40 = total100 * 0.40;
-            const total60 = total100 - total40;
+            const totalPct = total100 * rate;
+            const totalRem = total100 - totalPct;
             const todayStr = new Date().toISOString().slice(0, 10);
 
             const csvRows = [
                 ['"CONTROL DE VENTAS INNOVATEC MARINO"'],
-                ['"Reporte de Ciclo Actual (Quincena)"'],
+                [`"Reporte de Ciclo Actual - ${getActiveRegisterName()}"`],
                 ['"Fecha de exportación"', `"${todayStr}"`],
                 ['"Moneda"', `"${state.currency}"`],
                 [],
-                ['"Fecha"', '"Concepto / Notas"', `"Monto (${state.currency})"`, `"40% Diario (${state.currency})"`]
+                ['"Fecha"', '"Concepto / Notas"', `"Monto (${state.currency})"`, `"${rateLabel} Diario (${state.currency})"`]
             ];
-
             sortedSales.forEach(sale => {
                 const amount = Number(sale.amount || 0);
-                const daily40 = amount * 0.40;
+                const dailyPct = amount * rate;
                 const safeNote = String(sale.note || '').replace(/"/g, '""');
-                csvRows.push([`"${sale.date}"`, `"${safeNote}"`, amount.toFixed(2), daily40.toFixed(2)]);
+                csvRows.push([`"${sale.date}"`, `"${safeNote}"`, amount.toFixed(2), dailyPct.toFixed(2)]);
             });
-
             csvRows.push([]);
-            csvRows.push(['""', '"TOTAL ACUMULADO (100%)"', total100.toFixed(2), total40.toFixed(2)]);
-            csvRows.push(['""', '"TOTAL 40%"', total40.toFixed(2), '""']);
-            csvRows.push(['""', '"RESTANTE (60%)"', total60.toFixed(2), '""']);
+            csvRows.push(['""', '"TOTAL ACUMULADO (100%)"', total100.toFixed(2), totalPct.toFixed(2)]);
+            csvRows.push(['""', `"TOTAL ${rateLabel}"`, totalPct.toFixed(2), '""']);
+            csvRows.push(['""', `"RESTANTE (${remLabel})"`, totalRem.toFixed(2), '""']);
 
             const csvContent = '\uFEFF' + csvRows.map(row => row.join(',')).join('\r\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-
-            link.setAttribute('href', url);
-            link.setAttribute('download', `ventas_innovatec_marino_${todayStr}.csv`);
+            link.href = url;
+            link.download = `ventas_innovatec_marino_${rateTag}_${todayStr}.csv`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-
             showToast('Archivo CSV descargado correctamente.', 'success');
         }
 
-        /**
-         * Abre el modal de Copia de Seguridad y Nube.
-         */
-        function openBackupModal() {
-            dom.backupModal.classList.remove('hidden');
-            dom.backupModal.classList.add('flex');
-        }
-
-        /**
-         * Cierra el modal de Copia de Seguridad y Nube.
-         */
-        function closeBackupModal() {
-            dom.backupModal.classList.add('hidden');
-            dom.backupModal.classList.remove('flex');
-        }
-
-        /**
-         * Exporta absolutamente todos los datos en un archivo JSON de respaldo.
-         */
         function exportFullBackupJSON() {
             const payload = {
                 app: 'CONTROL DE VENTAS INNOVATEC MARINO',
-                version: 1,
+                version: 2,
                 backupDate: new Date().toISOString(),
                 currency: state.currency,
                 currentSales: state.currentSales,
-                closedCycles: state.closedCycles
+                closedCycles: state.closedCycles,
+                currentSales50: state.currentSales50,
+                closedCycles50: state.closedCycles50
             };
-
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            const todayStr = new Date().toISOString().slice(0, 10);
-
-            link.setAttribute('href', url);
-            link.setAttribute('download', `respaldo_innovatec_marino_${todayStr}.json`);
+            link.href = url;
+            link.download = `respaldo_innovatec_marino_${new Date().toISOString().slice(0, 10)}.json`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-
-            showToast('Copia de seguridad (.json) descargada.', 'success');
+            showToast('Respaldo .json descargado correctamente.', 'success');
         }
 
-        /**
-         * Lee, valida y solicita confirmación antes de importar un archivo JSON.
-         */
-        function handleImportJsonFile(e) {
-            const file = e.target.files[0];
+        function handleImportJSON(e) {
+            const file = e.target.files?.[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = (ev) => {
                 try {
-                    const data = JSON.parse(evt.target.result);
-                    if (!data || !Array.isArray(data.currentSales) || !Array.isArray(data.closedCycles)) {
-                        showToast('El archivo JSON no tiene un formato de respaldo válido.', 'error');
+                    const data = JSON.parse(ev.target.result);
+                    if (!Array.isArray(data.currentSales) || !Array.isArray(data.closedCycles)) {
+                        showToast('El archivo no tiene el formato de respaldo válido.', 'error');
                         return;
                     }
-
-                    const newCurrency = data.currency || state.currency;
-                    const salesCount = data.currentSales.length;
-                    const cyclesCount = data.closedCycles.length;
-                    const dateText = data.backupDate ? new Date(data.backupDate).toLocaleDateString('es-GT') : 'sin fecha';
-
-                    openModal({
-                        title: 'Restaurar Copia de Seguridad',
-                        message: `Se encontró un respaldo (${dateText}) con ${salesCount} registros en el ciclo actual, ${cyclesCount} quincenas cerradas y moneda "${newCurrency}". ¿Deseas reemplazar los datos actuales?`,
-                        confirmText: 'Sí, restaurar',
-                        type: 'primary',
-                        onConfirm: () => {
-                            state.currentSales = data.currentSales;
-                            state.closedCycles = data.closedCycles;
-                            state.currency = newCurrency;
-                            dom.currencySelect.value = state.currency;
-                            saveState();
-                            renderAll();
-                            closeBackupModal();
-                            showToast('Respaldo restaurado correctamente.', 'success');
-                        }
-                    });
+                    state.currentSales = data.currentSales;
+                    state.closedCycles = data.closedCycles;
+                    state.currentSales50 = Array.isArray(data.currentSales50) ? data.currentSales50 : [];
+                    state.closedCycles50 = Array.isArray(data.closedCycles50) ? data.closedCycles50 : [];
+                    if (data.currency) {
+                        state.currency = data.currency;
+                        dom.currencySelect.value = state.currency;
+                    }
+                    saveState();
+                    renderAll();
+                    dom.backupModal.classList.add('hidden');
+                    dom.backupModal.classList.remove('flex');
+                    showToast('Respaldo restaurado correctamente.', 'success');
                 } catch (err) {
-                    console.error('Error al importar JSON:', err);
-                    showToast('No se pudo leer el archivo JSON. Verifica que sea válido.', 'error');
-                } finally {
-                    dom.inputImportJson.value = '';
+                    showToast('Error al leer el archivo JSON.', 'error');
                 }
             };
             reader.readAsText(file);
+            e.target.value = '';
         }
 
-        /**
-         * Cierra el modal de confirmación.
-         */
-        function closeModal() {
-            dom.modal.classList.add('hidden');
-            dom.modal.classList.remove('flex');
-            pendingConfirmAction = null;
-        }
-
-        /**
-         * Muestra una notificación flotante temporal (Toast).
-         */
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold text-white animate-fade-in';
-
-            let icon = 'fa-circle-info';
-            if (type === 'success') {
-                toast.classList.add('bg-emerald-600');
-                icon = 'fa-circle-check';
-            } else if (type === 'error') {
-                toast.classList.add('bg-rose-600');
-                icon = 'fa-circle-exclamation';
-            } else {
-                toast.classList.add('bg-slate-800');
-            }
-
-            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
-            dom.toastContainer.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-8px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3000);
-        }
-
-        /**
-         * Vincula todos los eventos de la interfaz.
-         */
         function bindEvents() {
+            dom.btnMode40.addEventListener('click', () => switchRegister('40'));
+            dom.btnMode50.addEventListener('click', () => switchRegister('50'));
             dom.salesForm.addEventListener('submit', handleAddSale);
-
+            dom.tabCurrent.addEventListener('click', () => switchTab('current'));
+            dom.tabHistory.addEventListener('click', () => switchTab('history'));
+            dom.btnCloseCycle.addEventListener('click', confirmCloseCycle);
+            dom.btnBannerCloseCycle.addEventListener('click', confirmCloseCycle);
+            dom.btnOpenPdf.addEventListener('click', openCurrentPdfPreview);
+            dom.btnClosePdf.addEventListener('click', () => {
+                dom.pdfModal.classList.add('hidden');
+                dom.pdfModal.classList.remove('flex');
+            });
+            dom.btnPrintReport.addEventListener('click', () => window.print());
+            dom.btnDownloadPdf.addEventListener('click', downloadPdfReport);
+            dom.btnExportCsv.addEventListener('click', exportCurrentToCSV);
             dom.currencySelect.addEventListener('change', (e) => {
                 state.currency = e.target.value;
                 saveState();
                 renderAll();
-                showToast(`Moneda cambiada a ${state.currency}.`, 'info');
             });
-
-            dom.tabBtnCurrent.addEventListener('click', () => switchTab('current'));
-            dom.tabBtnHistory.addEventListener('click', () => switchTab('history'));
-
-            dom.btnBannerCloseCycle.addEventListener('click', confirmCloseCycle);
-            dom.btnManualCloseCycle.addEventListener('click', confirmCloseCycle);
-            dom.btnExportCsv.addEventListener('click', exportCurrentToCSV);
-            dom.btnPreviewPdf.addEventListener('click', openCurrentPdfPreview);
-
-            dom.btnOpenBackup.addEventListener('click', openBackupModal);
-            dom.btnSyncStatus.addEventListener('click', openBackupModal);
-            dom.btnCloseBackupModal.addEventListener('click', closeBackupModal);
-            dom.backupModal.addEventListener('click', (e) => {
-                if (e.target === dom.backupModal) closeBackupModal();
+            dom.btnOpenBackup.addEventListener('click', () => {
+                dom.backupModal.classList.remove('hidden');
+                dom.backupModal.classList.add('flex');
+            });
+            dom.btnCloseBackup.addEventListener('click', () => {
+                dom.backupModal.classList.add('hidden');
+                dom.backupModal.classList.remove('flex');
             });
             dom.btnExportJson.addEventListener('click', exportFullBackupJSON);
-            dom.btnTriggerImportJson.addEventListener('click', () => dom.inputImportJson.click());
-            dom.inputImportJson.addEventListener('change', handleImportJsonFile);
-            dom.btnManualSync.addEventListener('click', () => {
-                if (typeof window.syncToCloud === 'function') {
-                    window.syncToCloud(true);
-                } else {
-                    showToast('Guardado local activo.', 'info');
-                }
+            dom.inputImportJson.addEventListener('change', handleImportJSON);
+            dom.confirmModalCancel.addEventListener('click', closeConfirmModal);
+            dom.confirmModalOk.addEventListener('click', () => {
+                const cb = modalConfirmCallback;
+                closeConfirmModal();
+                if (typeof cb === 'function') cb();
             });
-
-            dom.btnClosePdfModal.addEventListener('click', closePdfModal);
-            dom.pdfModalBackdrop.addEventListener('click', closePdfModal);
-            dom.btnDownloadPdf.addEventListener('click', downloadPdfReport);
-            dom.btnPrintPdf.addEventListener('click', () => window.print());
-
             dom.btnClearCurrent.addEventListener('click', () => {
                 openModal({
-                    title: 'Vaciar ciclo actual',
-                    message: '¿Deseas eliminar todos los registros del ciclo actual sin guardarlos en el historial?',
+                    title: `Vaciar ciclo actual (${getActiveRegisterName()})`,
+                    message: '¿Deseas eliminar todos los registros del ciclo actual de este registro sin guardarlos en el historial?',
                     confirmText: 'Sí, vaciar todo',
                     type: 'danger',
                     onConfirm: () => {
-                        state.currentSales = [];
+                        setActiveSales([]);
                         saveState();
                         renderAll();
                         showToast('Ciclo actual vaciado.', 'info');
                     }
                 });
             });
-
-            dom.modalBtnCancel.addEventListener('click', closeModal);
-            dom.modalBtnConfirm.addEventListener('click', () => {
-                if (typeof pendingConfirmAction === 'function') {
-                    pendingConfirmAction();
-                }
-                closeModal();
-            });
-
-            // Cerrar modal al hacer clic fuera de la caja
-            dom.modal.addEventListener('click', (e) => {
-                if (e.target === dom.modal) closeModal();
-            });
         }
 
-        // Arrancar la app al cargar el DOM
-        document.addEventListener('DOMContentLoaded', init);
-    </script>
-
-    <!-- Sincronización en la Nube con Firebase (Firestore / Auth) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isApplyingRemoteUpdate = false;
-
-        function setSyncUI(status, detail) {
-            const dot = document.getElementById('sync-status-dot');
-            const text = document.getElementById('sync-status-text');
-            const detailEl = document.getElementById('cloud-status-detail');
-            if (!dot || !text || !detailEl) return;
-
-            dot.className = 'w-2 h-2 rounded-full';
-            if (status === 'synced') {
-                dot.classList.add('bg-emerald-500');
-                text.textContent = 'Sincronizado en la nube';
-            } else if (status === 'syncing') {
-                dot.classList.add('bg-brand-500', 'animate-pulse');
-                text.textContent = 'Sincronizando...';
-            } else {
-                dot.classList.add('bg-amber-500');
-                text.textContent = 'Guardado local';
-            }
-            detailEl.textContent = detail;
-        }
-
-        async function initCloudSync() {
-            if (typeof __firebase_config === 'undefined') {
-                setSyncUI('local', 'Modo local activo. Usa los botones de abajo para exportar o importar tus respaldos (.json).');
-                return;
-            }
-
-            try {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                currentUser = auth.currentUser;
-                if (!currentUser) {
-                    setSyncUI('local', 'No se pudo iniciar sesión en la nube. Tus datos siguen seguros localmente.');
-                    return;
-                }
-
-                const userInfo = document.getElementById('cloud-user-info');
-                const userIdEl = document.getElementById('cloud-user-id');
-                if (userInfo && userIdEl) {
-                    userIdEl.textContent = currentUser.uid;
-                    userInfo.classList.remove('hidden');
-                }
-
-                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'ventasData', 'principal');
-
-                onSnapshot(docRef, (snap) => {
-                    if (snap.exists()) {
-                        const remote = snap.data();
-                        if (remote && Array.isArray(remote.currentSales) && Array.isArray(remote.closedCycles)) {
-                            isApplyingRemoteUpdate = true;
-                            state.currentSales = remote.currentSales;
-                            state.closedCycles = remote.closedCycles;
-                            if (remote.currency) {
-                                state.currency = remote.currency;
-                                dom.currencySelect.value = state.currency;
-                            }
-                            localStorage.setItem(STORAGE_KEYS.CURRENT_SALES, JSON.stringify(state.currentSales));
-                            localStorage.setItem(STORAGE_KEYS.CLOSED_CYCLES, JSON.stringify(state.closedCycles));
-                            localStorage.setItem(STORAGE_KEYS.CURRENCY, state.currency);
-                            renderAll();
-                            isApplyingRemoteUpdate = false;
-                        }
-                    }
-                    setSyncUI('synced', 'Tus ventas y quincenas están sincronizadas en la nube.');
-                }, (error) => {
-                    console.error('Error en onSnapshot:', error);
-                    setSyncUI('local', 'Sin conexión con la nube. Guardando localmente.');
-                });
-
-                window.syncToCloud = async (showFeedback = false) => {
-                    if (!currentUser || !db || isApplyingRemoteUpdate) return;
-                    setSyncUI('syncing', 'Guardando cambios en la nube...');
-                    try {
-                        await setDoc(docRef, {
-                            currentSales: state.currentSales,
-                            closedCycles: state.closedCycles,
-                            currency: state.currency,
-                            updatedAt: new Date().toISOString()
-                        });
-                        setSyncUI('synced', 'Tus ventas y quincenas están sincronizadas en la nube.');
-                        if (showFeedback) showToast('Sincronización completada.', 'success');
-                    } catch (err) {
-                        console.error('Error al sincronizar en la nube:', err);
-                        setSyncUI('local', 'No se pudo sincronizar. Guardado localmente.');
-                        if (showFeedback) showToast('No se pudo conectar a la nube.', 'error');
-                    }
-                };
-            } catch (err) {
-                console.error('Error al inicializar la nube:', err);
-                setSyncUI('local', 'Modo local activo. Usa los botones de respaldo (.json) para guardar una copia.');
-            }
-        }
-
-        initCloudSync();
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            setDefaultDate();
+            bindEvents();
+            renderAll();
+            initFirebaseSync();
+        });
     </script>
 </body>
 </html>
